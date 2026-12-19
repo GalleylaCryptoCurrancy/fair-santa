@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fair Santa — Secret Santa without the spreadsheet drama</title>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#0f172a;color:#e2e8f0}h1{color:#fbbf24}textarea,input{width:100%;padding:.6rem;border-radius:.5rem;border:1px solid #475569;background:#1e293b;color:#e2e8f0;box-sizing:border-box}button{background:#f59e0b;border:0;padding:.7rem 1.2rem;border-radius:.5rem;font-weight:700;cursor:pointer;margin:.4rem .4rem .4rem 0}pre{background:#1e293b;padding:1rem;border-radius:.5rem;white-space:pre-wrap}.card{background:#1e293b;padding:1rem;border-radius:.75rem;margin:1rem 0}</style></head>
+<body><h1>🎁 Fair Santa</h1>
+<p>Secret Santa draws that respect exclusions (partners, last year's pair), split the gift budget to the exact cent, and give every giver a private reveal code. Everything runs in your browser — no account, no server, names never leave this page.</p>
+<div class="card"><label>Participants (one per line)</label><textarea id="names" rows="7">Ana
+Budi
+Citra
+Dedi
+Eka
+Fajar</textarea>
+<label>Exclusions (one pair per line, e.g. <code>Ana - Budi</code>)</label><textarea id="excl" rows="3">Ana - Budi</textarea>
+<label>Total gift budget (e.g. 150.00)</label><input id="budget" value="150.00">
+<button id="draw">Draw pairs</button><button id="copy">Copy organizer summary</button>
+<pre id="out">Press “Draw pairs”.</pre></div>
+<p><small>Built for Hack the Halls (DevSpot), Dec 2026. Open source, MIT.</small></p>
+<script src="app.js"></script><script>
+const $=id=>document.getElementById(id);let last="";
+$("draw").onclick=()=>{try{const names=$("names").value.split("\n").map(s=>s.trim()).filter(Boolean);
+const excl=$("excl").value.split("\n").map(s=>s.trim()).filter(Boolean).map(l=>l.split("-").map(s=>s.trim()));
+const pairs=drawPairs(names,excl);const shares=splitBudget($("budget").value,names.length);
+last=pairs.map((p,i)=>`${p.giver} → ${p.receiver} · budget share ${shares[i]} · reveal code ${revealCode(p.giver,p.receiver)}`).join("\n");
+$("out").textContent=last;}catch(e){$("out").textContent="⚠ "+e.message;}};
+$("copy").onclick=()=>navigator.clipboard.writeText(last);
+</script></body></html>
